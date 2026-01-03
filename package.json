@@ -1,24 +1,24 @@
 {
-  "name": "zotero-plugin-template",
+  "name": "ztldr",
   "type": "module",
-  "version": "3.1.0",
-  "description": "Zotero Plugin Template",
+  "version": "1.0.0",
+  "description": "Fetch and display TL;DR summaries from Semantic Scholar in Zotero",
   "config": {
-    "addonName": "Zotero Plugin Template",
-    "addonID": "addontemplate@euclpts.com",
-    "addonRef": "addontemplate",
-    "addonInstance": "AddonTemplate",
-    "prefsPrefix": "extensions.zotero.addontemplate"
+    "addonName": "zTLDR",
+    "addonID": "ztldr@aguvener",
+    "addonRef": "ztldr",
+    "addonInstance": "zTLDR",
+    "prefsPrefix": "extensions.zotero.ztldr"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/windingwind/zotero-plugin-template.git"
+    "url": "git+https://github.com/aguvener/zTLDR.git"
   },
-  "author": "windingwind",
+  "author": "aguvener",
   "bugs": {
-    "url": "https://github.com/windingwind/zotero-plugin-template/issues"
+    "url": "https://github.com/aguvener/zTLDR/issues"
   },
-  "homepage": "https://github.com/windingwind/zotero-plugin-template#readme",
+  "homepage": "https://github.com/aguvener/zTLDR#readme",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",
@@ -43,7 +43,7 @@
     "prettier": "^3.7.4",
     "typescript": "^5.9.3",
     "zotero-plugin-scaffold": "^0.8.2",
-    "zotero-types": "^4.1.0-beta.4"
+    "zotero-types": "4.0.5"
   },
   "prettier": {
     "printWidth": 80,

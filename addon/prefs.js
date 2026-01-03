@@ -1,2 +1,5 @@
-pref("enable", true);
-pref("input", "This is input");
+// TL;DR Plugin Preferences
+pref("extensions.zotero.ztldr.autoFetchOnAdd", true);
+pref("extensions.zotero.ztldr.autoRetryErrors", true);
+pref("extensions.zotero.ztldr.requestDelayMs", 100);
+pref("extensions.zotero.ztldr.retryDelayMinutes", 30);
