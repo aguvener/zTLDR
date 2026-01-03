@@ -169,7 +169,7 @@ function registerItemContextMenu() {
           closeOnClick: true,
         })
           .createLine({
-            text: getString("tldr-updating", {
+            text: getString("tldr-updating" as any, {
               args: { count: items.length },
             }),
             type: "default",
