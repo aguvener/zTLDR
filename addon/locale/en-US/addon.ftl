@@ -18,6 +18,7 @@ menuitem-fetch-all = Fetch TL;DR for All Items
 
 # Status messages
 tldr-loading = Fetching summary...
+tldr-refreshing = Refreshing TL;DR...
 tldr-not-found = No summary available
 tldr-from-parent = (from parent item)
 tldr-updating =
@@ -25,9 +26,15 @@ tldr-updating =
 		[one] Updating TL;DR for 1 item...
 	        *[other] Updating TL;DR for { $count } items...
 	}
+tldr-updating-collection = Updating TL;DR for collection "{ $name }"...
+tldr-cleared = Cleared { $count } TL;DR markers
 tldr-copy-success = TL;DR copied to clipboard
 tldr-copy-fail = No TL;DR available
 tldr-semantic-scholar-missing = No Semantic Scholar link available
+
+# Confirmation dialogs
+confirm-clear-all-tldr-title = Clear All TL;DR
+confirm-clear-all-tldr-message = This will remove all TL;DR data from your library. Continue?
 
 # Search
 search-has-tldr = Has TL;DR

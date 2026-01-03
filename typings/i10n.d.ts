@@ -3,6 +3,8 @@
 /* eslint-disable */
 // @ts-nocheck
 export type FluentMessageId =
+  | 'confirm-clear-all-tldr-message'
+  | 'confirm-clear-all-tldr-title'
   | 'item-section-tldr-copy'
   | 'item-section-tldr-head'
   | 'item-section-tldr-refresh'
@@ -26,9 +28,12 @@ export type FluentMessageId =
   | 'search-has-tldr'
   | 'startup-begin'
   | 'startup-finish'
+  | 'tldr-cleared'
   | 'tldr-copy-fail'
   | 'tldr-copy-success'
   | 'tldr-from-parent'
   | 'tldr-loading'
   | 'tldr-not-found'
-  | 'tldr-semantic-scholar-missing';
+  | 'tldr-refreshing'
+  | 'tldr-semantic-scholar-missing'
+  | 'tldr-updating-collection';

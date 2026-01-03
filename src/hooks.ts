@@ -169,7 +169,9 @@ function registerItemContextMenu() {
           closeOnClick: true,
         })
           .createLine({
-            text: `Updating TL;DR for ${items.length} item(s)...`,
+            text: getString("tldr-updating", {
+              args: { count: items.length },
+            }),
             type: "default",
           })
           .show()
@@ -212,7 +214,15 @@ function registerItemContextMenu() {
     commandListener: (_ev) => {
       const items = Zotero.getActiveZoteroPane()?.getSelectedItems() || [];
       if (items.length === 1) {
-        const url = getSemanticScholarUrl(items[0]);
+        const item = items[0];
+        let url = getSemanticScholarUrl(item);
+        if (!url && item.parentItemID) {
+          const parentItem = Zotero.Items.get(item.parentItemID);
+          if (parentItem) {
+            url = getSemanticScholarUrl(parentItem as Zotero.Item);
+          }
+        }
+
         if (url) {
           Zotero.launchURL(url);
         } else {
@@ -255,7 +265,9 @@ function registerCollectionContextMenu() {
             closeOnClick: true,
           })
             .createLine({
-              text: `Updating TL;DR for collection "${collection.name}"...`,
+              text: getString("tldr-updating-collection", {
+                args: { name: collection.name },
+              }),
               type: "default",
             })
             .show()
@@ -331,8 +343,8 @@ function registerToolsMenu() {
     commandListener: async (_ev) => {
       const confirmed = Services.prompt.confirm(
         Zotero.getMainWindow() as any,
-        "Clear All TL;DR",
-        "This will remove all TL;DR data from your library. Continue?",
+        getString("confirm-clear-all-tldr-title"),
+        getString("confirm-clear-all-tldr-message"),
       );
       if (confirmed) {
         const count = await clearAllTldr();
@@ -340,7 +352,7 @@ function registerToolsMenu() {
           closeOnClick: true,
         })
           .createLine({
-            text: `Cleared ${count} TL;DR markers`,
+            text: getString("tldr-cleared", { args: { count } }),
             type: "success",
           })
           .show()
@@ -473,7 +485,14 @@ function registerItemPaneSection() {
         container.appendChild(tldrText);
 
         // Add Semantic Scholar link if available
-        const ssUrl = getSemanticScholarUrl(item);
+        let ssUrl = getSemanticScholarUrl(item);
+        if (!ssUrl && isFromParent && item.parentItemID) {
+          const parentItem = Zotero.Items.get(item.parentItemID);
+          if (parentItem) {
+            ssUrl = getSemanticScholarUrl(parentItem as Zotero.Item);
+          }
+        }
+
         if (ssUrl) {
           const linkContainer = doc.createElement("p");
           linkContainer.style.cssText = "margin: 8px 0 0 0; font-size: 11px;";
@@ -551,7 +570,9 @@ function registerItemPaneSection() {
               closeOnClick: true,
             })
               .createLine({
-                text: success ? "Copied!" : "No TL;DR",
+                text: success
+                  ? getString("tldr-copy-success")
+                  : getString("tldr-copy-fail"),
                 type: success ? "success" : "fail",
               })
               .show()
@@ -570,7 +591,7 @@ function registerItemPaneSection() {
               closeOnClick: true,
             })
               .createLine({
-                text: "Refreshing TL;DR...",
+                text: getString("tldr-refreshing"),
                 type: "default",
               })
               .show()

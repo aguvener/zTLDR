@@ -18,6 +18,7 @@ menuitem-fetch-all = 获取所有项目的 TL;DR
 
 # Status messages
 tldr-loading = 正在获取摘要...
+tldr-refreshing = 正在刷新 TL;DR...
 tldr-not-found = 无可用摘要
 tldr-from-parent = (来自父条目)
 tldr-updating =
@@ -25,9 +26,15 @@ tldr-updating =
 		[one] 正在为 1 个项目更新 TL;DR...
 	   *[other] 正在为 { $count } 个项目更新 TL;DR...
 	}
+tldr-updating-collection = 正在为集合 "{ $name }" 更新 TL;DR...
+tldr-cleared = 已清除 { $count } 个 TL;DR 标记
 tldr-copy-success = TL;DR 已复制到剪贴板
 tldr-copy-fail = 无可用 TL;DR
 tldr-semantic-scholar-missing = 没有可用的 Semantic Scholar 链接
+
+# Confirmation dialogs
+confirm-clear-all-tldr-title = 清除所有 TL;DR
+confirm-clear-all-tldr-message = 这将从您的库中删除所有 TL;DR 数据。是否继续？
 
 # Search
 search-has-tldr = 包含 TL;DR
