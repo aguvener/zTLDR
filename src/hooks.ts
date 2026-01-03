@@ -17,6 +17,11 @@ import {
   updateTldrForCollection,
 } from "./modules/tldrFetcher";
 
+/**
+ * Initialize the addon after Zotero has finished starting up, set up UI integrations, and schedule an initial library scan.
+ *
+ * Registers preferences, notifier, item pane section, and search conditions, initializes localization, loads main windows, and queues a delayed library scan; marks the addon as initialized when complete.
+ */
 async function onStartup() {
   await Promise.all([
     Zotero.initializationPromise,
@@ -48,6 +53,16 @@ async function onStartup() {
   addon.data.initialized = true;
 }
 
+/**
+ * Initialize add-on UI and features for a newly loaded main Zotero window.
+ *
+ * Performs per-window setup: creates a ztoolkit instance, ensures localization
+ * resources are loaded, displays a startup progress popup, and registers item,
+ * collection, and tools menus. Waits briefly before completing the startup
+ * progress and closing the popup.
+ *
+ * @param win - The Zotero main window being initialized
+ */
 async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
   // Create ztoolkit for every window
   addon.data.ztoolkit = createZToolkit();
@@ -82,10 +97,18 @@ async function onMainWindowLoad(win: _ZoteroTypes.MainWindow): Promise<void> {
   popupWin.startCloseTimer(3000);
 }
 
+/**
+ * Unregisters all ztoolkit components when a main window is unloaded.
+ */
 async function onMainWindowUnload(_win: Window): Promise<void> {
   ztoolkit.unregisterAll();
 }
 
+/**
+ * Performs shutdown tasks for the addon, unregistering UI integrations, cleaning up resources, and removing addon runtime state.
+ *
+ * Unregisters all ztoolkit components, runs cleanup routines, unregisters the Zotero notifier if one is registered, marks the addon as not alive, and removes the addon instance reference from the global Zotero object.
+ */
 function onShutdown(): void {
   ztoolkit.unregisterAll();
 
@@ -103,7 +126,10 @@ function onShutdown(): void {
 }
 
 /**
- * Register preferences pane
+ * Register the add-on's preferences pane with Zotero.
+ *
+ * Registers a preferences pane using the add-on's plugin ID, the preferences XHTML
+ * source, a localized label, and the add-on icon as the pane image.
  */
 function registerPrefs() {
   Zotero.PreferencePanes.register({
@@ -115,7 +141,10 @@ function registerPrefs() {
 }
 
 /**
- * Register notifier for item add events
+ * Registers a Zotero item notifier and stores its observer ID on the addon.
+ *
+ * When an item add event occurs and the "autoFetchOnAdd" preference is enabled,
+ * queues a TL;DR fetch for each added item that is a regular, non-feed item.
  */
 function registerNotifier() {
   const callback = {
@@ -151,7 +180,12 @@ function registerNotifier() {
 }
 
 /**
- * Register item context menu actions
+ * Register item context menu actions for TL;DR operations.
+ *
+ * Adds three menu items to the item context menu:
+ * - "Update TL;DR": forces TL;DR updates for selected items and shows a progress notification.
+ * - "Copy TL;DR": copies the TL;DR of a single selected item to the clipboard and shows success or failure feedback.
+ * - "Open in Semantic Scholar": opens the item's Semantic Scholar URL if available, otherwise shows an error notification.
  */
 function registerItemContextMenu() {
   const menuIcon = `chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png`;
@@ -233,7 +267,10 @@ function registerItemContextMenu() {
 }
 
 /**
- * Register collection context menu action
+ * Register a collection context menu item that updates TL;DR entries for the active collection.
+ *
+ * When invoked, the menu action locates the currently selected collection, requests an update
+ * of TL;DRs for that collection, and shows a short progress/confirmation window.
  */
 function registerCollectionContextMenu() {
   const menuIcon = `chrome://${addon.data.config.addonRef}/content/icons/favicon@0.5x.png`;
@@ -268,7 +305,9 @@ function registerCollectionContextMenu() {
 }
 
 /**
- * Register Tools menu actions
+ * Register TL;DR actions in the main Tools menu.
+ *
+ * Adds menu items to show TL;DR statistics, retry failed API fetches, clear all TL;DR data, and initiate fetching TL;DR for the entire library.
  */
 function registerToolsMenu() {
   // Show statistics
@@ -370,7 +409,13 @@ function registerToolsMenu() {
 }
 
 /**
- * Register custom search conditions for filtering
+ * Register a "has TL;DR" search condition for Zotero's search UI.
+ *
+ * Uses the official Zotero.Search.registerCondition API when available; otherwise
+ * adds the condition to Zotero.Search.prototype._conditions as a fallback.
+ * The registered condition has the id "ztldr-has-tldr", supports the "is" and
+ * "isNot" operators, and its predicate returns `true` for "is" when the item
+ * has a TL;DR marker (and `false` for "isNot").
  */
 function registerSearchConditions() {
   try {
@@ -425,7 +470,18 @@ function registerSearchConditions() {
 }
 
 /**
- * Register TL;DR item pane section
+ * Register the TL;DR section in the item pane.
+ *
+ * Registers an item pane section that displays a succinct TL;DR for the current item.
+ * The section shows the TL;DR text when available, a status or loading message otherwise,
+ * and a legacy "not found" notice for items with the old marker. When a Semantic Scholar
+ * URL is available, a link to the item on Semantic Scholar is presented. If the TL;DR
+ * originates from a parent item, a small provenance note is shown. The section summary
+ * is set to a short excerpt of the displayed text or status.
+ *
+ * The section exposes two buttons:
+ * - Copy: copies the item's TL;DR to the clipboard and displays a brief success/failure message.
+ * - Refresh: queues a forced TL;DR fetch for regular items (not feed items) and displays a brief progress message.
  */
 function registerItemPaneSection() {
   Zotero.ItemPaneManager.registerSection({

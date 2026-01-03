@@ -49,7 +49,9 @@ export function cleanup() {
 }
 
 /**
- * Get the raw TL;DR value from an item's Extra field (including status messages)
+ * Retrieve the raw TL;DR line from an item's Extra field, including any status markers.
+ *
+ * @returns The TL;DR text exactly as stored after the TLDR prefix, or `null` if no TL;DR line is present.
  */
 export function getRawTldrFromExtra(item: Zotero.Item): string | null {
   const extra = item.getField("extra") as string;
@@ -65,7 +67,10 @@ export function getRawTldrFromExtra(item: Zotero.Item): string | null {
 }
 
 /**
- * Get the TL;DR text from an item's Extra field (excludes status messages)
+ * Retrieve the TL;DR text stored in an item's Extra field, excluding status markers.
+ *
+ * @param item - The Zotero item to read the TL;DR from
+ * @returns The TL;DR string if present and not a status marker, or `null` otherwise
  */
 export function getTldrFromExtra(item: Zotero.Item): string | null {
   const raw = getRawTldrFromExtra(item);
@@ -78,7 +83,10 @@ export function getTldrFromExtra(item: Zotero.Item): string | null {
 }
 
 /**
- * Check if the TLDR value is a "not found" status
+ * Determines whether a TL;DR Extra-field value represents a not-found/status marker.
+ *
+ * @param value - The raw TL;DR line from an item's Extra field, or null
+ * @returns `true` if `value` starts with "[" indicating a status marker, `false` otherwise
  */
 export function isNotFoundStatus(value: string | null): boolean {
   if (!value) return false;
@@ -86,7 +94,10 @@ export function isNotFoundStatus(value: string | null): boolean {
 }
 
 /**
- * Check if the TLDR value is an API error that can be retried
+ * Determines whether a TL;DR Extra-field value represents a Semantic Scholar API error status.
+ *
+ * @param value - The raw TL;DR line (or null) extracted from an item's Extra field
+ * @returns `true` if `value` equals the module's API error marker, `false` otherwise
  */
 export function isApiErrorStatus(value: string | null): boolean {
   if (!value) return false;
@@ -94,7 +105,9 @@ export function isApiErrorStatus(value: string | null): boolean {
 }
 
 /**
- * Check if item has any TLDR marker (including status messages)
+ * Determine whether an item's Extra field contains a TLDR line.
+ *
+ * @returns `true` if the item's Extra contains a line that starts with the TLDR prefix, `false` otherwise.
  */
 export function hasTldrMarker(item: Zotero.Item): boolean {
   const extra = item.getField("extra") as string;
@@ -105,8 +118,12 @@ export function hasTldrMarker(item: Zotero.Item): boolean {
 }
 
 /**
- * Set the TL;DR text in an item's Extra field
- * Preserves all existing Extra content; only modifies the TLDR line
+ * Insert or replace the TL;DR line in an item's Extra field.
+ *
+ * Preserves all other Extra content, removes any existing TLDR lines, places the new TLDR line at the top, and saves the item.
+ *
+ * @param item - The Zotero item whose Extra field will be updated
+ * @param tldr - The TL;DR text to store (will be appended to the TLDR prefix)
  */
 export async function setTldrInExtra(
   item: Zotero.Item,
@@ -129,7 +146,9 @@ export async function setTldrInExtra(
 }
 
 /**
- * Clear TL;DR from an item's Extra field
+ * Remove the TL;DR line from an item's Extra field.
+ *
+ * Preserves all other lines in Extra, trims resulting whitespace, updates the item's Extra field, and saves the item.
  */
 export async function clearTldrFromExtra(item: Zotero.Item): Promise<void> {
   const extra = (item.getField("extra") as string) || "";
@@ -154,7 +173,10 @@ interface LookupResult {
 }
 
 /**
- * Fetch TL;DR from Semantic Scholar using DOI
+ * Lookup a paper on Semantic Scholar by DOI and retrieve its TL;DR and paper ID.
+ *
+ * @param doi - The document DOI to query on Semantic Scholar
+ * @returns A LookupResult with `tldr` (TL;DR text or `null`), `paperId` (Semantic Scholar paper ID or `null`), `paperFound` (`true` if a matching paper was found), and `error` (`true` if the request failed or was rate-limited`)
  */
 async function fetchByDoi(doi: string): Promise<LookupResult> {
   const url = `${SEMANTIC_SCHOLAR_BASE}/paper/DOI:${encodeURIComponent(doi)}?fields=tldr,paperId`;
@@ -210,7 +232,9 @@ async function fetchByDoi(doi: string): Promise<LookupResult> {
 }
 
 /**
- * Fetch TL;DR from Semantic Scholar using title match
+ * Find a Semantic Scholar paper by exact title match and return its TL;DR and identifier.
+ *
+ * @returns A LookupResult describing the match: `tldr` is the TL;DR text or `null`, `paperId` is the Semantic Scholar paper ID or `null`, `paperFound` is `true` if a matching paper was found, and `error` is `true` if a network or API error occurred (including rate limiting or timeout).
  */
 async function fetchByTitle(title: string): Promise<LookupResult> {
   const url = `${SEMANTIC_SCHOLAR_BASE}/paper/search/match?query=${encodeURIComponent(title)}&fields=tldr,paperId`;
@@ -265,9 +289,17 @@ async function fetchByTitle(title: string): Promise<LookupResult> {
 }
 
 /**
- * Fetch TL;DR for a single item
- * @param item The Zotero item
- * @param force If true, refetch even if already cached
+ * Fetches and stores a TL;DR for a Zotero item in the item's Extra field.
+ *
+ * Attempts a Semantic Scholar lookup (preferring DOI, falling back to title)
+ * and writes either the found TL;DR (appending `[SS:paperId]` when available)
+ * or a standardized status message into the item's Extra field.
+ *
+ * This operation skips non-regular items and feed items, and will not overwrite
+ * an existing TL;DR marker unless `force` is true.
+ *
+ * @param item - The Zotero item to fetch and save a TL;DR for
+ * @param force - If true, refetch and overwrite an existing TL;DR marker
  */
 export async function fetchTldrForItem(
   item: Zotero.Item,
@@ -354,7 +386,9 @@ export async function fetchTldrForItem(
 }
 
 /**
- * Extract Semantic Scholar paper ID from stored TL;DR
+ * Extracts the Semantic Scholar paper ID appended to an item's TL;DR Extra line.
+ *
+ * @returns The `paperId` found inside a trailing `[SS:paperId]` suffix, or `null` if not present.
  */
 export function getSemanticScholarId(item: Zotero.Item): string | null {
   const raw = getRawTldrFromExtra(item);
@@ -366,7 +400,9 @@ export function getSemanticScholarId(item: Zotero.Item): string | null {
 }
 
 /**
- * Get Semantic Scholar paper URL
+ * Constructs the Semantic Scholar paper URL for a Zotero item.
+ *
+ * @returns The full Semantic Scholar paper URL if the item contains a Semantic Scholar paper id, `null` otherwise.
  */
 export function getSemanticScholarUrl(item: Zotero.Item): string | null {
   const paperId = getSemanticScholarId(item);
@@ -375,7 +411,9 @@ export function getSemanticScholarUrl(item: Zotero.Item): string | null {
 }
 
 /**
- * Get clean TL;DR text without the paper ID suffix
+ * Return the TL;DR text from the item's Extra field with any trailing `[SS:paperId]` suffix removed.
+ *
+ * @returns The cleaned TL;DR string, or `null` if no TL;DR is present or the stored value is a status marker.
  */
 export function getCleanTldrText(item: Zotero.Item): string | null {
   const raw = getRawTldrFromExtra(item);
@@ -386,7 +424,10 @@ export function getCleanTldrText(item: Zotero.Item): string | null {
 }
 
 /**
- * Queue an item for TL;DR fetch
+ * Add a Zotero item to the TL;DR fetch queue and trigger queue processing.
+ *
+ * @param item - The Zotero item to fetch a TL;DR for
+ * @param force - When `true`, fetch even if the item already contains a TL;DR marker
  */
 export function queueTldrFetch(item: Zotero.Item, force: boolean = false) {
   fetchQueue.push({ item, force });
@@ -394,14 +435,20 @@ export function queueTldrFetch(item: Zotero.Item, force: boolean = false) {
 }
 
 /**
- * Get request delay from preferences
+ * Retrieve the configured delay between API requests.
+ *
+ * Reads the "requestDelayMs" preference and returns its value.
+ *
+ * @returns The delay in milliseconds to wait between requests; defaults to 100 if the preference is not set.
  */
 function getRequestDelay(): number {
   return getPref("requestDelayMs") || 100;
 }
 
 /**
- * Process the fetch queue with rate limiting
+ * Serially processes the TL;DR fetch queue, respecting the configured per-request delay.
+ *
+ * Processes queued fetch tasks one at a time (no-op if already running), invokes fetchTldrForItem for each task, waits the configured delay between requests, and schedules a retry pass for API-error entries after completion.
  */
 async function processQueue() {
   if (isProcessingQueue) return;
@@ -429,7 +476,10 @@ async function processQueue() {
 }
 
 /**
- * Schedule automatic retry of API errors
+ * Schedule an automatic retry of items that previously failed due to API errors.
+ *
+ * Reads user preferences to determine whether retries are enabled and the retry delay (in minutes).
+ * If retries are disabled or a retry is already scheduled, the function does nothing.
  */
 function scheduleRetry() {
   if (retryTimeoutId) return; // Already scheduled
@@ -449,7 +499,9 @@ function scheduleRetry() {
 }
 
 /**
- * Retry all items with API error status
+ * Scan all libraries and queue TL;DR fetches for items marked with the API error status.
+ *
+ * @returns The number of items queued for retry.
  */
 export async function retryApiErrors(): Promise<number> {
   ztoolkit.log("Retrying items with API errors...");
@@ -481,7 +533,10 @@ export async function retryApiErrors(): Promise<number> {
 }
 
 /**
- * Fetch TL;DR for multiple items
+ * Queue TL;DR fetch tasks for multiple items.
+ *
+ * @param items - The Zotero items to enqueue for TL;DR retrieval
+ * @param force - If `true`, enqueue fetches even for items that already have a TL;DR marker
  */
 export function fetchTldrForItems(
   items: Zotero.Item[],
@@ -493,7 +548,9 @@ export function fetchTldrForItems(
 }
 
 /**
- * Scan all libraries and queue items that need TL;DR fetch
+ * Scan all Zotero libraries and enqueue regular, non-feed items that do not have a TL;DR marker for background fetching.
+ *
+ * The function iterates every library and queues eligible items for later TL;DR retrieval, logs progress, and continues scanning other libraries if an error occurs while processing a library.
  */
 export async function scanLibraryItems(): Promise<void> {
   ztoolkit.log("Starting library scan for TL;DR fetch...");
@@ -526,7 +583,9 @@ export async function scanLibraryItems(): Promise<void> {
 }
 
 /**
- * Get TL;DR statistics for all libraries
+ * Retrieve aggregated TL;DR status counts across all libraries.
+ *
+ * @returns An object with counts for `totalItems`, `withTldr`, `notInDatabase`, `noSummary`, `apiErrors`, `noMetadata`, and `pending`
  */
 export async function getStats(): Promise<TldrStats> {
   const stats: TldrStats = {
@@ -575,7 +634,11 @@ export async function getStats(): Promise<TldrStats> {
 }
 
 /**
- * Clear all TL;DR markers from all libraries
+ * Remove all TL;DR lines from every regular, non-feed item in all libraries.
+ *
+ * Iterates all libraries and items, clears TL;DR markers when present, and logs errors per library without throwing.
+ *
+ * @returns The total number of TL;DR markers that were removed
  */
 export async function clearAllTldr(): Promise<number> {
   ztoolkit.log("Clearing all TL;DR markers...");
@@ -606,7 +669,12 @@ export async function clearAllTldr(): Promise<number> {
 }
 
 /**
- * Get TL;DR for display (with parent fallback)
+ * Retrieve the TL;DR suitable for UI display, falling back to a parent item if the current item has none.
+ *
+ * @returns An object containing:
+ *  - `text` — cleaned TL;DR text without the Semantic Scholar `[SS:paperId]` suffix, or `null` if no text is available.
+ *  - `status` — a status marker (for example one of the `TldrStatus` values) when no TL;DR text is present, or `null`.
+ *  - `isFromParent` — `true` if the returned `text` or `status` was taken from the parent item, `false` if from the item itself.
  */
 export function getTldrForDisplay(item: Zotero.Item): {
   text: string | null;
@@ -644,7 +712,12 @@ export function getTldrForDisplay(item: Zotero.Item): {
 }
 
 /**
- * Update TL;DR for all items in a collection
+ * Queue TL;DR updates for every regular (non-feed) child item in a collection.
+ *
+ * Enqueues a fetch task for each child item that is a regular item and not a feed item.
+ * Tasks are queued with `force = false` so existing TL;DR markers are preserved unless explicitly forced elsewhere.
+ *
+ * @param collection - The collection whose child items will be scanned and queued for TL;DR updates
  */
 export async function updateTldrForCollection(
   collection: Zotero.Collection,
@@ -662,7 +735,7 @@ export async function updateTldrForCollection(
 }
 
 /**
- * Force update TL;DR for all provided items
+ * Queue a forced TL;DR fetch for each regular, non-feed item in the given list.
  */
 export function forceUpdateTldrForItems(items: Zotero.Item[]): void {
   for (const item of items) {
@@ -673,7 +746,10 @@ export function forceUpdateTldrForItems(items: Zotero.Item[]): void {
 }
 
 /**
- * Copy TL;DR to clipboard
+ * Copy the item's cleaned TL;DR text to the clipboard.
+ *
+ * @param item - The Zotero item to read the TL;DR from
+ * @returns `true` if TL;DR text was copied to the clipboard, `false` if no TL;DR was available
  */
 export function copyTldrToClipboard(item: Zotero.Item): boolean {
   const tldr = getCleanTldrText(item);
