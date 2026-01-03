@@ -36,4 +36,5 @@ export type FluentMessageId =
   | 'tldr-not-found'
   | 'tldr-refreshing'
   | 'tldr-semantic-scholar-missing'
+  | 'tldr-updating'
   | 'tldr-updating-collection';
