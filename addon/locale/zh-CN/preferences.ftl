@@ -1,5 +1,9 @@
-pref-title = 插件模板设置示例
-pref-enable =
-    .label = 开启
-pref-input = 输入
-pref-help = { $name } Build { $version } { $time }
+pref-title = TL;DR 设置
+pref-auto-fetch =
+    .label = 添加项目时自动获取 TL;DR
+pref-auto-retry =
+    .label = 自动重试失败的获取
+pref-request-delay = 请求延迟 (毫秒)
+pref-retry-delay = 重试延迟 (分钟)
+pref-description = 此插件从 Semantic Scholar 获取 TL;DR 摘要并显示在项目面板中。摘要存储在项目的 Extra 字段中。
+pref-help = { $name } 构建 { $version } { $time }

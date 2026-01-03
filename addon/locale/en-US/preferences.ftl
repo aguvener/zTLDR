@@ -1,5 +1,9 @@
-pref-title = Addon Template Example
-pref-enable =
-    .label = Enable
-pref-input = Input
+pref-title = TL;DR Settings
+pref-auto-fetch =
+    .label = Automatically fetch TL;DR when items are added
+pref-auto-retry =
+    .label = Automatically retry failed fetches
+pref-request-delay = Request delay (ms)
+pref-retry-delay = Retry delay (minutes)
+pref-description = This plugin fetches TL;DR summaries from Semantic Scholar and displays them in the item pane. Summaries are stored in the item's Extra field.
 pref-help = { $name } Build { $version } { $time }

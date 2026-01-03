@@ -7,8 +7,10 @@
 declare namespace _ZoteroTypes {
   interface Prefs {
     PluginPrefsMap: {
-      "enable": boolean;
-      "input": string;
+      "autoFetchOnAdd": boolean;
+      "autoRetryErrors": boolean;
+      "requestDelayMs": number;
+      "retryDelayMinutes": number;
     };
   }
 }
