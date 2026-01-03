@@ -445,11 +445,11 @@ function registerItemPaneSection() {
     pluginID: addon.data.config.addonID,
     header: {
       l10nID: getLocaleID("item-section-tldr-head"),
-      icon: "chrome://zotero/skin/16/universal/info.svg",
+      icon: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
     },
     sidenav: {
       l10nID: getLocaleID("item-section-tldr-sidenav"),
-      icon: "chrome://zotero/skin/20/universal/info.svg",
+      icon: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
     },
     onInit: ({ item }) => {
       ztoolkit.log(`TL;DR section init for item ${item?.id}`);
